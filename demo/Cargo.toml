@@ -1,0 +1,21 @@
+[package]
+name = "pe-car-demo"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Browser demo: pe-car-controller driving on the Rapier physics engine"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pe-car-controller = { path = ".." }
+rapier3d = "0.36"
+wasm-bindgen = "0.2.130"
+
+[profile.release]
+opt-level = 3
+lto = true
+
+# The demo is its own workspace, so the library stays free of dependencies.
+[workspace]

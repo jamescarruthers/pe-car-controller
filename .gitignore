@@ -1,2 +1,4 @@
 target
 Cargo.lock
+!demo/Cargo.lock
+demo/www/pkg

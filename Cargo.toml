@@ -1,0 +1,16 @@
+[package]
+name = "pe-car-controller"
+version = "0.1.0"
+edition = "2021"
+description = "A raycast car controller: suspension, tires, drivetrain, steering and driving assists, after vehicle-fundamentals.prototypeeverything.com"
+repository = "https://github.com/jamescarruthers/pe-car-controller"
+keywords = ["vehicle", "physics", "car", "gamedev", "simulation"]
+categories = ["game-development", "simulation"]
+
+[features]
+default = []
+# Use f64 instead of f32 for every number.
+f64 = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }

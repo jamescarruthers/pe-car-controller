@@ -1,0 +1,10 @@
+# pe-car-controller
+
+> A Rust raycast car controller: suspension, tires, drivetrain, steering and driving assists on one rigid body, ported from Vehicle Fundamentals 1.6.3.
+
+- [AGENTS.md](AGENTS.md): rules, commands and module map; start here
+- [docs/usage.md](docs/usage.md): how to use each module, with code
+- [docs/model.md](docs/model.md): what the physics computes, in order, with constants and source pages
+- [docs/testing.md](docs/testing.md): how to test and what figures to expect
+- [docs/troubleshooting.md](docs/troubleshooting.md): symptom, cause, where to look
+- [Source documentation](https://vehicle-fundamentals.prototypeeverything.com/llms-full.txt): the specification this crate follows

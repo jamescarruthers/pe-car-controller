@@ -46,6 +46,11 @@ force at a point, the velocity at a point, gravity.
 | `f64` | every number is `f64` instead of `f32` |
 | `serde` | settings types derive `Serialize` and `Deserialize` |
 
+## Demo
+
+[demo/](demo/README.md) runs the controller on Rapier in a web browser:
+seven vehicles, both drives, every assist on a switch.
+
 ## Documentation
 
 - [docs/usage.md](docs/usage.md): how to use each part, with code

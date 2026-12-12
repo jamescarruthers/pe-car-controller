@@ -22,6 +22,8 @@ cargo test --release --features f64    # the same in double precision
 cargo build --features serde           # settings with Serialize/Deserialize
 cargo clippy --all-targets             # must stay free of warnings
 cargo run --release --example test_drives   # the five test drives with predictions
+cargo test --release --manifest-path demo/Cargo.toml   # the browser demo's world, on Rapier
+./demo/build.sh                        # WebAssembly for the demo, into demo/www/pkg
 ```
 
 ## Rules that keep the port correct
@@ -83,6 +85,13 @@ cargo run --release --example test_drives   # the five test drives with predicti
 | `porting` | unit and axis conversions for Unreal, Godot and right-handed engines |
 | `measure` | predictions, scripted drivers, `run_drive`, `DriveLog` |
 | `sim` | `World`: a small built-in physics world for tests and headless runs |
+
+## The demo
+
+`demo/` is a separate crate (its own workspace and lock file) so the library
+stays free of dependencies. It runs the controller on Rapier in the browser;
+`demo/src/world.rs` is the reference for putting a physics engine behind the
+`Physics` trait. See [demo/README.md](demo/README.md).
 
 ## Licence note
 

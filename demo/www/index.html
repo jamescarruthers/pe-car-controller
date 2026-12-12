@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pe-car-controller demo</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="loading">Loading…</div>
+
+<section id="panel" class="card">
+  <h1>pe-car-controller</h1>
+  <p class="sub">Raycast car on Rapier, in WebAssembly</p>
+  <label>Vehicle <select id="vehicle"></select></label>
+  <label>Drive
+    <select id="drive">
+      <option value="0">Combustion engine</option>
+      <option value="1">Electric motor</option>
+    </select>
+  </label>
+  <fieldset>
+    <legend>Assists</legend>
+    <label class="check"><input type="checkbox" id="a-steering" checked> Steering</label>
+    <label class="check"><input type="checkbox" id="a-traction" checked> Traction control</label>
+    <label class="check"><input type="checkbox" id="a-brakes" checked> Anti-lock brakes</label>
+    <label class="check"><input type="checkbox" id="a-drift" checked> Drift</label>
+    <label class="check"><input type="checkbox" id="a-ramps" checked> Pedal ramps</label>
+  </fieldset>
+  <fieldset>
+    <legend>Keys</legend>
+    <dl>
+      <dt>W / ↑</dt><dd>accelerate</dd>
+      <dt>S / ↓</dt><dd>brake, reverse from rest</dd>
+      <dt>A D / ← →</dt><dd>steer</dd>
+      <dt>Space</dt><dd>handbrake</dd>
+      <dt>W + S at rest</dt><dd>burnout</dd>
+      <dt>R</dt><dd>right the car</dd>
+      <dt>Backspace</dt><dd>back to start</dd>
+      <dt>C</dt><dd>camera</dd>
+      <dt>H</dt><dd>hide this panel</dd>
+    </dl>
+    <p class="note">A gamepad works too: triggers, left stick, A for the handbrake.</p>
+  </fieldset>
+</section>
+
+<section id="hud" class="card">
+  <div class="speed"><span id="speed">0</span><small>km/h</small></div>
+  <div class="gear">Gear <b id="gear">1</b></div>
+  <div class="bar rpm"><i id="rpm"></i></div>
+  <div class="label"><span id="rpm-text">0</span> rpm</div>
+  <div class="pedals">
+    <div class="bar v"><i id="throttle"></i></div>
+    <div class="bar v brake"><i id="brake"></i></div>
+    <div class="steer"><i id="steer"></i></div>
+  </div>
+  <div id="wheels"></div>
+  <div class="label" id="state">&nbsp;</div>
+</section>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

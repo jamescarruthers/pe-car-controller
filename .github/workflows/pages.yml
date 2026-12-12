@@ -1,0 +1,74 @@
+name: Test and deploy demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Must match the wasm-bindgen version in demo/Cargo.lock.
+  WASM_BINDGEN_VERSION: 0.2.130
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            demo
+      - name: Library tests
+        run: cargo test --release
+      - name: Library tests, f64 and serde
+        run: cargo test --release --features "f64 serde"
+      - name: Clippy
+        run: cargo clippy --all-targets --features serde -- -D warnings
+      - name: Demo tests on Rapier
+        run: cargo test --release --manifest-path demo/Cargo.toml
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: demo
+          cache-bin: true
+      - name: Install wasm-bindgen
+        run: command -v wasm-bindgen || cargo install wasm-bindgen-cli --version "$WASM_BINDGEN_VERSION" --locked
+      - name: Build the demo
+        run: ./demo/build.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo/www
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

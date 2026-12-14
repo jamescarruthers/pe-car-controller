@@ -53,6 +53,21 @@ repository settings, set Pages → Source to "GitHub Actions".
 A gamepad works too: triggers for the pedals, left stick to steer, A for the
 handbrake.
 
+On a touch screen the page shows its own controls:
+
+| Control | Does |
+|---|---|
+| left pad | steer: drag left or right from where your thumb lands; let go to centre |
+| Gas, Brake | hold; Brake from rest reverses; both at rest for a burnout |
+| Hand brake | hold |
+| ☰ | open or close the options |
+| Cam | next camera |
+| Flip | right the car where it is |
+| Start | back to the start |
+
+Several fingers work at once. The controls appear when the device's main
+pointer is a finger, or on the first touch.
+
 ## How it is built
 
 | File | Holds |
@@ -60,7 +75,7 @@ handbrake.
 | `src/world.rs` | `RapierWorld`: Rapier behind the controller's `Physics` trait. The only code that knows about Rapier |
 | `src/lib.rs` | `Demo`: the scene, the fixed-step loop, and what JavaScript may call |
 | `tests/drive.rs` | the demo's world driven without a browser |
-| `www/main.js` | three.js: meshes, camera, gauges, keys. No physics |
+| `www/main.js` | three.js: meshes, camera, gauges, keys, gamepad, touch. No physics |
 
 `src/world.rs` is a working example of the porting notes in
 [docs/usage.md](../docs/usage.md#9-a-physics-engine-of-your-own):

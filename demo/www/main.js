@@ -223,6 +223,77 @@ addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 const down = (...codes) => (codes.some((c) => keys.has(c)) ? 1 : 0);
 
+// --- Touch: a pad to steer, pedals to hold. Pointer events, so several fingers work at once. ---
+const touch = { accelerator: 0, brake: 0, handbrake: 0, steer: 0 };
+const STEER_TRAVEL = 70; // px of drag for full lock
+
+function enableTouch() {
+  if (document.body.classList.contains('touch')) return;
+  document.body.classList.add('touch');
+  $('panel').classList.add('hidden'); // the options start closed; the menu button opens them
+}
+if (matchMedia('(pointer: coarse)').matches) enableTouch();
+addEventListener('touchstart', enableTouch, { once: true, passive: true });
+
+for (const pedal of document.querySelectorAll('[data-hold]')) {
+  const set = (value) => (e) => {
+    e.preventDefault();
+    if (value) pedal.setPointerCapture(e.pointerId);
+    touch[pedal.dataset.hold] = value;
+    pedal.classList.toggle('held', value > 0);
+  };
+  pedal.addEventListener('pointerdown', set(1));
+  pedal.addEventListener('pointerup', set(0));
+  pedal.addEventListener('pointercancel', set(0));
+  pedal.addEventListener('lostpointercapture', set(0));
+}
+
+// The pad steers by how far the finger has moved from where it came down,
+// so it does not matter where on the pad the thumb lands.
+const steerPad = $('steer-pad');
+const steerKnob = $('steer-knob');
+let steerPointer = null;
+let steerOrigin = 0;
+const steerTo = (value) => {
+  touch.steer = value;
+  steerKnob.style.transform = `translateX(${value * STEER_TRAVEL}px)`;
+};
+steerPad.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  steerPad.setPointerCapture(e.pointerId);
+  steerPointer = e.pointerId;
+  steerOrigin = e.clientX;
+  steerPad.classList.add('held');
+  steerTo(0);
+});
+steerPad.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== steerPointer) return;
+  steerTo(Math.max(-1, Math.min(1, (e.clientX - steerOrigin) / STEER_TRAVEL)));
+});
+const steerEnd = (e) => {
+  if (e.pointerId !== steerPointer) return;
+  steerPointer = null;
+  steerPad.classList.remove('held');
+  steerTo(0);
+};
+steerPad.addEventListener('pointerup', steerEnd);
+steerPad.addEventListener('pointercancel', steerEnd);
+steerPad.addEventListener('lostpointercapture', steerEnd);
+
+const touchActions = {
+  menu: () => $('panel').classList.toggle('hidden'),
+  camera: () => (cameraMode = (cameraMode + 1) % 3),
+  right: () => demo.reset(false),
+  start: () => demo.reset(true),
+};
+for (const button of document.querySelectorAll('#touch [data-action]')) {
+  button.addEventListener('click', () => touchActions[button.dataset.action]());
+}
+// No long-press menu, no pinch zoom, no double-tap zoom while driving.
+for (const type of ['contextmenu', 'gesturestart', 'dblclick']) {
+  addEventListener(type, (e) => document.body.classList.contains('touch') && e.preventDefault());
+}
+
 function readControls() {
   let accelerator = down('KeyW', 'ArrowUp');
   let brake = down('KeyS', 'ArrowDown');
@@ -236,6 +307,10 @@ function readControls() {
     handbrake = Math.max(handbrake, pad.buttons[0]?.value ?? 0);
     if (steer === 0) steer = dead(pad.axes[0] ?? 0);
   }
+  accelerator = Math.max(accelerator, touch.accelerator);
+  brake = Math.max(brake, touch.brake);
+  handbrake = Math.max(handbrake, touch.handbrake);
+  if (steer === 0) steer = touch.steer;
   demo.set_controls(accelerator, brake, handbrake, steer);
 }
 
@@ -267,6 +342,8 @@ function resize() {
   if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // A tall window keeps the sideways view of a wide one, so the car does not fill a phone held upright.
+    camera.fov = w >= h ? 55 : Math.min(100, (2 * Math.atan(Math.tan((55 * Math.PI) / 360) * 1.3 * (h / w)) * 180) / Math.PI);
     camera.updateProjectionMatrix();
   }
 }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>pe-car-controller demo</title>
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
@@ -45,7 +45,7 @@
       <dt>C</dt><dd>camera</dd>
       <dt>H</dt><dd>hide this panel</dd>
     </dl>
-    <p class="note">A gamepad works too: triggers, left stick, A for the handbrake.</p>
+    <p class="note">A gamepad works too: triggers, left stick, A for the handbrake. On a touch screen, drag the left pad to steer and hold the pedals on the right.</p>
   </fieldset>
 </section>
 
@@ -62,6 +62,20 @@
   <div id="wheels"></div>
   <div class="label" id="state">&nbsp;</div>
 </section>
+
+<!-- Touch controls: shown on a touch screen, hidden with a mouse. -->
+<div id="touch" aria-label="Touch controls">
+  <div class="tools">
+    <button type="button" data-action="menu" aria-label="Options">☰</button>
+    <button type="button" data-action="camera" aria-label="Camera">Cam</button>
+    <button type="button" data-action="right" aria-label="Right the car">Flip</button>
+    <button type="button" data-action="start" aria-label="Back to start">Start</button>
+  </div>
+  <div id="steer-pad" aria-label="Steer: drag left or right"><i id="steer-knob"></i><span>◀ steer ▶</span></div>
+  <div class="pedal" id="t-handbrake" data-hold="handbrake">Hand<br>brake</div>
+  <div class="pedal" id="t-brake" data-hold="brake">Brake</div>
+  <div class="pedal" id="t-gas" data-hold="accelerator">Gas</div>
+</div>
 
 <script type="module" src="main.js"></script>
 </body>
